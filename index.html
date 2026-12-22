@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#1d4ed8" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="SGK Kontrol" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="icon" type="image/png" href="./icon-192.png" />
+<link rel="apple-touch-icon" href="./icon-192.png" />
+<title>SGK & Bağ-Kur (4B) Kontrol — Mobil & Web</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --border: #dde3ee;
+    --text: #1c2434;
+    --muted: #607089;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --bk-bg: #e6f4ff;
+    --bk-border: #91caff;
+    --bk-text: #0958d9;
+    --warn-bg: #fff7e6;
+    --sel-bg: #fffbe6;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+  }
+  header {
+    background: linear-gradient(135deg, #172554 0%, #1d4ed8 100%);
+    color: #fff;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.14);
+  }
+  header h1 { margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  header p { margin: 3px 0 0; font-size: 12px; opacity: .9; }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .privacy-pill {
+    font-size: 11.5px; font-weight: 600;
+    background: rgba(255,255,255,.16);
+    padding: 4px 10px; border-radius: 99px;
+    white-space: nowrap;
+  }
+  .container { max-width: 1420px; margin: 12px auto; padding: 0 12px 36px; }
+
+  .upload-zone {
+    background: var(--card);
+    border: 2px dashed #93c5fd;
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: .2s;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .upload-zone.dragover { border-color: var(--primary); background: #eff6ff; }
+  .upload-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 240px; }
+  .upload-icon {
+    width: 44px; height: 44px; border-radius: 11px;
+    background: #eff6ff; color: var(--primary);
+    display: grid; place-items: center; font-size: 22px; flex-shrink: 0;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 13px;
+    border-radius: 9px;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: .15s;
+    min-height: 36px;
+  }
+  .btn:hover:not(:disabled) { background: #f1f5f9; }
+  .btn:active:not(:disabled) { transform: scale(.98); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-success { background: #0f766e; color: #fff; border-color: #0f766e; }
+  .btn-success:hover:not(:disabled) { background: #115e59; }
+  .btn-amber { background: #f59e0b; color: #172554; border-color: #f59e0b; font-weight: 700; }
+  .btn-danger-outline { color: #b91c1c; border-color: #fecaca; background: #fff; }
+  .btn-sm { padding: 6px 10px; font-size: 12.5px; min-height: 32px; }
+  .btn-xs { padding: 3px 8px; font-size: 11.5px; min-height: 26px; border-radius: 6px; }
+
+  .guide-details {
+    margin-top: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 13px;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .guide-details summary { cursor: pointer; font-weight: 700; color: #1e3a8a; }
+  .guide-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; margin-top: 8px; }
+  .guide-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 9px 11px; line-height: 1.45; }
+
+  .progress-wrap {
+    margin-top: 10px;
+    background: #dbeafe;
+    border-radius: 99px;
+    height: 8px;
+    overflow: hidden;
+    display: none;
+  }
+  .progress-bar { height: 100%; width: 0%; background: var(--primary); transition: width .15s; }
+
+  .status-toast {
+    margin-top: 10px;
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    display: none;
+  }
+  .status-toast.info { display: block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+  .status-toast.error { display: block; background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 13px;
+  }
+  .stat-card.bk { background: #f0f9ff; border-color: var(--bk-border); }
+  .stat-label { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .3px; }
+  .stat-value { font-size: 17px; font-weight: 800; margin-top: 3px; }
+  .stat-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  .toolbar {
+    margin-top: 12px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(15,23,42,.05);
+  }
+  .toolbar-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  select, input[type="text"] {
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    background: #fff;
+  }
+  .swatch {
+    width: 18px; height: 18px; border-radius: 4px;
+    border: 1px solid rgba(0,0,0,.25); display: inline-block; vertical-align: middle;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-top: 14px;
+    border-bottom: 2px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    border-radius: 8px 8px 0 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #fff; }
+  .badge {
+    display: inline-block; padding: 1px 6px; border-radius: 99px;
+    font-size: 11px; font-weight: 700; margin-left: 4px;
+    background: #dbeafe; color: #1d4ed8;
+  }
+  .badge-bk { background: #bae6fd; color: #0369a1; }
+  .badge-sgk { background: #dcfce7; color: #166534; }
+  .badge-sel { background: #fef08a; color: #854d0e; }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 var(--radius) var(--radius);
+    padding: 12px;
+    display: none;
+  }
+  .panel.active { display: block; }
+
+  .subbar {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+  }
+  .hint-banner {
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    color: #0c4a6e;
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 380px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    -webkit-overflow-scrolling: touch;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    position: sticky; top: 0; background: #f8fafc; z-index: 2;
+    text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--border);
+    font-weight: 700; color: #334155; white-space: nowrap;
+  }
+  td { padding: 8px 9px; border-bottom: 1px solid #eef2f7; vertical-align: middle; }
+  tr.clickable { cursor: pointer; }
+  tr.clickable:hover { background: #f8fafc; }
+  tr.row-checked { background: var(--sel-bg); }
+  tr.row-bk { background: #f4faff; }
+  tr.row-bk.row-checked { background: var(--bk-bg); }
+  tr.row-overlap { background: var(--warn-bg); }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .center { text-align: center; white-space: nowrap; }
+  input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+
+  .pill {
+    display: inline-block; padding: 2px 7px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .pill-4a { background: #eef2ff; color: #3730a3; }
+  .pill-4b { background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }
+  .pill-ded { background: #ffedd5; color: #c2410c; }
+  .pill-terk { background: #fef3c7; color: #92400e; }
+  .pill-active { background: #dcfce7; color: #166534; }
+
+  /* Always-Visible Bottom Live Summary Panel */
+  .live-summary-card {
+    margin-top: 14px;
+    background: #ffffff;
+    border: 2px solid #93c5fd;
+    border-radius: 12px;
+    padding: 14px 15px;
+    box-shadow: 0 4px 16px rgba(29, 78, 216, 0.08);
+  }
+  .live-summary-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .live-summary-header h2 { margin: 0; font-size: 15.5px; color: #1e3a8a; }
+  .sum-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-top: 11px;
+  }
+  .sum-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    padding: 10px 12px;
+  }
+  .sum-box.highlight { background: #eff6ff; border-color: #93c5fd; }
+  .sum-box-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .sum-box-label { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; }
+  .sum-box-val { font-size: 17px; font-weight: 800; color: #0f172a; margin-top: 4px; }
+  .sum-box.highlight .sum-box-val { color: #1d4ed8; }
+  .sum-box-sub { font-size: 11px; color: #64748b; margin-top: 3px; }
+
+  .explanation-bar {
+    margin-top: 11px;
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 9px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .explanation-label { font-size: 11px; font-weight: 800; color: #166534; text-transform: uppercase; }
+  .explanation-text { font-size: 14.5px; font-weight: 700; color: #14532d; margin-top: 3px; }
+
+  .chips-wrap { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 600;
+    background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe;
+  }
+  .chip.bk { background: #e0f2fe; color: #0369a1; border-color: #7dd3fc; }
+  .chip.wp { background: #f3e8ff; color: #6b21a8; border-color: #d8b4fe; }
+  .chip.sgk { background: #dcfce7; color: #166534; border-color: #86efac; }
+  .chip button { border: none; background: transparent; color: inherit; font-weight: 800; cursor: pointer; font-size: 13px; padding: 0 2px; }
+
+  details.sub { margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px; background: #fafcff; }
+  details.sub summary { cursor: pointer; font-weight: 700; font-size: 12.5px; color: #334155; }
+  pre.report-box {
+    background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 8px;
+    font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.5;
+    max-height: 360px; overflow: auto; white-space: pre-wrap; margin: 0;
+  }
+
+  .pdf-modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15,23,42,.74);
+    z-index: 1000; display: flex; align-items: center; justify-content: center; padding: 12px;
+  }
+  .pdf-modal {
+    background: #fff; border-radius: 12px; width: 96vw; height: 92vh; max-width: 1280px;
+    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.35);
+  }
+  .pdf-modal-header {
+    padding: 10px 14px; background: #1e293b; color: #fff;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .pdf-modal iframe { flex: 1; width: 100%; border: none; background: #334155; }
+  .hidden { display: none !important; }
+
+  /* Mobile-friendly floating bottom quick bar when items are selected */
+  .floating-bar {
+    position: fixed;
+    left: 12px; right: 12px; bottom: max(10px, env(safe-area-inset-bottom, 10px));
+    max-width: 780px; margin: 0 auto;
+    background: #172554; color: #fff;
+    border-radius: 12px; padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    box-shadow: 0 10px 28px rgba(15,23,42,.35);
+    z-index: 90;
+  }
+  .floating-bar .fb-text { font-size: 13px; font-weight: 700; line-height: 1.3; }
+  .floating-bar .fb-sub { font-size: 11px; opacity: .85; font-weight: 500; }
+  .floating-bar .fb-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+  @media (max-width: 680px) {
+    body { padding-bottom: 84px; }
+    header h1 { font-size: 15.5px; }
+    .container { padding: 0 8px 28px; }
+    .upload-zone { padding: 12px; }
+    .btn { padding: 7px 10px; font-size: 12.5px; }
+    .stat-value { font-size: 16px; }
+    .sum-box-val { font-size: 16px; }
+    .explanation-text { font-size: 13.5px; }
+    input[type="text"] { width: 100% !important; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>📋 SGK &amp; Bağ-Kur (4B) Kontrol</h1>
+    <p>Acarlar MESEM • 4A + 4B Hızlı Analiz, Çakışma Düşümü ve PDF Boyama</p>
+  </div>
+  <div class="hdr-actions">
+    <span class="privacy-pill" id="hdrStatus">🔒 %100 Cihaz İçi (Çevrimdışı)</span>
+    <button class="btn btn-sm btn-amber hidden" id="btnInstallPwa" type="button">📲 Telefona Kur</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Upload Zone -->
+  <div class="upload-zone" id="dropZone">
+    <div class="upload-left">
+      <div class="upload-icon">📄</div>
+      <div>
+        <div style="font-weight:700; font-size:14.5px;">SGK Hizmet Dökümü PDF Seçin veya Sürükleyin</div>
+        <div style="color:var(--muted); font-size:12px; margin-top:2px;">
+          Dosya hiçbir sunucuya gönderilmez; telefonunuzda / bilgisayarınızda ~1 saniyede analiz edilir.
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <input type="file" id="fileInput" accept="application/pdf,.pdf" class="hidden" />
+      <button class="btn btn-primary" id="btnPickFile" type="button">📂 PDF Seç</button>
+    </div>
+  </div>
+
+  <!-- Quick Mobile Install & e-Devlet Share Guide -->
+  <details class="guide-details">
+    <summary>📱 Telefonda Nasıl Kullanılır? (e-Devlet Karekod → Direkt PDF Aktarımı)</summary>
+    <div class="guide-grid">
+      <div class="guide-box">
+        <strong>Android (Tek Dokunuşla Paylaşım):</strong><br/>
+        1) Chrome'da yukarıdaki <em>"Telefona Kur"</em> (veya menü → <em>Uygulamayı Yükle</em>) ile kurun.<br/>
+        2) e-Devlet Mobil'de SGK belgesinin karekodunu okutun → PDF'yi açın → <strong>Paylaş / Gönder → SGK Kontrol</strong> seçin. PDF doğrudan analiz edilir!
+      </div>
+      <div class="guide-box">
+        <strong>iPhone / iPad (iOS Safari):</strong><br/>
+        1) Safari'de alttaki <em>Paylaş</em> ikonuna basın → <strong>Ana Ekrana Ekle</strong>.<br/>
+        2) e-Devlet'te PDF'yi açınca <em>Dosyalara Kaydet</em> deyin → <strong>SGK Kontrol</strong> uygulamasından <em>PDF Seç</em> ile anında açın.
+      </div>
+    </div>
+  </details>
+
+  <div class="progress-wrap" id="progressWrap"><div class="progress-bar" id="progressBar"></div></div>
+  <div id="statusToast" class="status-toast"></div>
+
+  <div id="workspace" class="hidden">
+    <!-- Document KPIs -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Sigortalı &amp; Evrak</div>
+        <div class="stat-value" id="kpiPerson" style="font-size:14.5px;">-</div>
+        <div class="stat-sub" id="kpiDate">-</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Belge Toplam Net</div>
+        <div class="stat-value" id="kpiTotal">0 gün</div>
+        <div class="stat-sub" id="kpiTotalSub">4A + 4B</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">4A (SGK) Net</div>
+        <div class="stat-value" id="kpi4a">0 gün</div>
+        <div class="stat-sub" id="kpi4aSub">-</div>
+      </div>
+      <div class="stat-card bk">
+        <div class="stat-label" style="color:var(--bk-text);">4B (Bağ-Kur) Net</div>
+        <div class="stat-value" id="kpi4b" style="color:var(--bk-text);">0 gün</div>
+        <div class="stat-sub" id="kpi4bSub">-</div>
+      </div>
+    </div>
+
+    <!-- Coloring & Quick Action Bar -->
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <span id="selStatsBadge" class="pill pill-4a">Seçili: 0 satır (0 gün)</span>
+        <button class="btn btn-sm btn-danger-outline" id="btnClearAllTop" type="button" disabled>🧹 Temizle</button>
+      </div>
+      <div class="toolbar-group">
+        <label style="font-weight:600; font-size:12.5px;">4A:</label>
+        <select id="selColor"></select>
+        <span id="swatchMain" class="swatch"></span>
+
+        <label style="font-weight:600; font-size:12.5px;">4B:</label>
+        <select id="selBkColor"></select>
+        <span id="swatchBk" class="swatch"></span>
+
+        <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer; font-size:12px;" title="İşaretlenirse iptal edilen satırlar da PDF üzerinde boyanır (gün hesabına dahil edilmez)">
+          <input type="checkbox" id="chkCancelled" /> İptalleri boya
+        </label>
+
+        <button class="btn btn-sm btn-success" id="btnPreviewPdf" type="button" disabled>👁️ Önizle</button>
+        <button class="btn btn-sm btn-primary" id="btnDownloadPdf" type="button" disabled>🎨 İndir</button>
+        <button class="btn btn-sm btn-amber hidden" id="btnSharePdf" type="button" disabled>📤 Paylaş</button>
+      </div>
+    </div>
+
+    <!-- 5 Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="code">
+        Meslek Kodları <span class="badge" id="cntCode">0</span><span class="badge badge-sel hidden" id="selCntCode">0</span>
+      </button>
+      <button class="tab-btn" data-tab="workplace">
+        İşyerleri <span class="badge" id="cntWp">0</span><span class="badge badge-sel hidden" id="selCntWp">0</span>
+      </button>
+      <button class="tab-btn" data-tab="bagkur">
+        Bağ-Kur Detay <span class="badge badge-bk" id="cntBk">0</span><span class="badge badge-sel hidden" id="selCntBk">0</span>
+      </button>
+      <button class="tab-btn" data-tab="sgk">
+        SGK Detay <span class="badge badge-sgk" id="cntSgk">0</span><span class="badge badge-sel hidden" id="selCntSgk">0</span>
+      </button>
+      <button class="tab-btn" data-tab="report">📄 Özet</button>
+    </div>
+
+    <!-- Tab 1: Meslek Kodlarına Göre -->
+    <div class="panel active" id="panel-code">
+      <div class="subbar">
+        <div class="toolbar-group">
+          <button class="btn btn-sm" id="btnCodeAll" type="button">Tümünü Seç</button>
+          <button class="btn btn-sm" id="btnCodeNone" type="button">Temizle</button>
+          <input type="text" id="searchCode" placeholder="Kod veya meslek ara (241000, 7114.04)..." style="width:250px;" />
+        </div>
+        <div id="codeStatsText" style="font-weight:700; font-size:12.5px; color:var(--primary);"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">Seç</th>
+              <th>Tür</th>
+              <th>Kod</th>
+              <th>Meslek / Faaliyet Adı</th>
+              <th class="num">Net Gün</th>
+              <th>Süre</th>
+              <th class="center">Dönem</th>
+              <th class="num">Satır</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyCode"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 2: İşyerlerine Göre (Each Entry-Exit Separate Row) -->
+    <div class="panel" id="panel-workplace">
+      <div class="hint-banner">
+        💡 İşletmeler <strong>giriş tarihine göre ayrı satırlar</strong> halinde listelenir (aynı işletmede birden fazla çalışma farklı satırlardadır).
+      </div>
+      <div class="subbar">
+        <div class="toolbar-group">
+          <button class="btn btn-sm" id="btnWpAll" type="button">Tümünü Seç</button>
+          <button class="btn btn-sm" id="btnWpNone" type="button">Temizle</button>
+          <input type="text" id="searchWp" placeholder="İşyeri, ünvan, tarih veya kod ara..." style="width:260px;" />
+        </div>
+        <div id="wpStatsText" style="font-weight:700; font-size:12.5px; color:var(--primary);"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">Seç</th>
+              <th class="center">#</th>
+              <th>Tür</th>
+              <th class="center">Giriş</th>
+              <th class="center">Çıkış</th>
+              <th>İşyeri / 4B</th>
+              <th>Ünvan / Bağ-Kur Bilgisi</th>
+              <th>Kodlar</th>
+              <th class="num">Net Gün</th>
+              <th>Süre</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyWp"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 3: Bağ-Kur Detay -->
+    <div class="panel" id="panel-bagkur">
+      <div class="hint-banner">
+        💡 Bağ-Kur giriş–çıkış dönemleri <strong>giriş tarihine göre sıralı</strong> tek satır halindedir. Vergi mükellefiyet belgesine göre seçin.
+      </div>
+      <div class="subbar">
+        <div class="toolbar-group">
+          <button class="btn btn-sm" id="btnBkAll" type="button">Tümünü Seç</button>
+          <button class="btn btn-sm" id="btnBkNone" type="button">Temizle</button>
+          <span id="bkStatsText" style="font-weight:700; font-size:12.5px; color:var(--bk-text);"></span>
+        </div>
+        <button class="btn btn-sm" id="btnBkCsv" type="button">📊 CSV İndir</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">Seç</th>
+              <th class="center">#</th>
+              <th class="center">Giriş</th>
+              <th class="center">Çıkış</th>
+              <th>Kod</th>
+              <th>Meslek / Faaliyet</th>
+              <th>Statü</th>
+              <th>Süre</th>
+              <th class="num">4A (-)</th>
+              <th class="num">Net</th>
+              <th class="num">Satır</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyBkEpisodes"></tbody>
+        </table>
+      </div>
+      <details class="sub">
+        <summary>📅 Ay Bazlı Bağ-Kur &amp; 4A Çakışma Dökümü (<span id="cntBkMonths">0</span> ay)</summary>
+        <div class="table-wrap" style="max-height:240px; margin-top:8px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Dönem</th>
+                <th>Başlangıç</th>
+                <th>Bitiş</th>
+                <th class="num">PDF</th>
+                <th class="num">Brüt</th>
+                <th class="num">4A</th>
+                <th class="num">Düşüm</th>
+                <th class="num">Net 4B</th>
+                <th>Not</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyBkMonths"></tbody>
+          </table>
+        </div>
+      </details>
+    </div>
+
+    <!-- Tab 4: SGK Detay -->
+    <div class="panel" id="panel-sgk">
+      <div class="subbar">
+        <div class="toolbar-group">
+          <button class="btn btn-sm" id="btnSgkAll" type="button">Tümünü Seç</button>
+          <button class="btn btn-sm" id="btnSgkNone" type="button">Temizle</button>
+          <input type="text" id="searchSgk" placeholder="Meslek, işyeri veya tarih ara..." style="width:240px;" />
+        </div>
+        <div id="sgkStatsText" style="font-weight:700; font-size:12.5px; color:#15803d;"></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="center">Seç</th>
+              <th class="center">#</th>
+              <th class="center">Giriş</th>
+              <th class="center">Çıkış</th>
+              <th>Kod</th>
+              <th>Meslek Adı</th>
+              <th>İşyeri</th>
+              <th>İşyeri Ünvanı</th>
+              <th class="num">Net</th>
+              <th>Süre</th>
+            </tr>
+          </thead>
+          <tbody id="tbodySgkEpisodes"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tab 5: Özet -->
+    <div class="panel" id="panel-report">
+      <div class="subbar">
+        <div class="toolbar-group">
+          <button class="btn btn-sm btn-primary" id="btnCopyReport" type="button">📋 Raporu Kopyala</button>
+          <button class="btn btn-sm" id="btnDownloadTxt" type="button">💾 .txt İndir</button>
+        </div>
+      </div>
+      <pre class="report-box" id="reportText">Yukarıdaki sekmelerden kayıt seçtiğinizde tam özet rapor burada oluşur.</pre>
+    </div>
+
+    <!-- ALWAYS-VISIBLE BOTTOM LIVE SUMMARY PANEL -->
+    <section class="live-summary-card" id="liveSummarySection">
+      <div class="live-summary-header">
+        <h2>📋 Seçilen Kayıtlar — Canlı Özet</h2>
+        <div class="toolbar-group">
+          <button class="btn btn-sm btn-danger-outline" id="btnClearAllBottom" type="button" disabled>🧹 Temizle</button>
+          <button class="btn btn-sm" id="btnCopySummaryCard" type="button" disabled>📋 Özeti Kopyala</button>
+          <button class="btn btn-sm btn-primary" id="btnDownloadBottom" type="button" disabled>🎨 Boya &amp; İndir</button>
+          <button class="btn btn-sm btn-amber hidden" id="btnShareBottom" type="button" disabled>📤 PDF Paylaş</button>
+        </div>
+      </div>
+
+      <div class="sum-grid">
+        <div class="sum-box">
+          <div class="sum-box-top">
+            <span class="sum-box-label">Başlangıç Tarihi</span>
+            <button class="btn btn-xs" id="btnCopyStart" type="button">📋</button>
+          </div>
+          <div class="sum-box-val" id="sumStartDate">-</div>
+          <div class="sum-box-sub">En eski seçili başlangıç</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-box-top">
+            <span class="sum-box-label">Bitiş Tarihi</span>
+            <button class="btn btn-xs" id="btnCopyEnd" type="button">📋</button>
+          </div>
+          <div class="sum-box-val" id="sumEndDate">-</div>
+          <div class="sum-box-sub" id="sumEndSub">Çıkış yoksa evrak tarihi</div>
+        </div>
+        <div class="sum-box">
+          <div class="sum-box-top">
+            <span class="sum-box-label">Evrak Tarihi</span>
+            <button class="btn btn-xs" id="btnCopyDocDate" type="button">📋</button>
+          </div>
+          <div class="sum-box-val" id="sumDocDate">-</div>
+          <div class="sum-box-sub">SGK döküm tarihi</div>
+        </div>
+        <div class="sum-box highlight">
+          <div class="sum-box-top">
+            <span class="sum-box-label">Toplam Prim Günü</span>
+            <button class="btn btn-xs" id="btnCopyDays" type="button">📋</button>
+          </div>
+          <div class="sum-box-val" id="sumTotalDays">0 gün</div>
+          <div class="sum-box-sub" id="sumDaysBreakdown">SGK: 0 | Bağ-Kur: 0</div>
+        </div>
+      </div>
+
+      <div class="explanation-bar">
+        <div>
+          <div class="explanation-label">Açıklama Satırı</div>
+          <div class="explanation-text" id="sumExplanation">Henüz seçim yapılmadı. Yukarıdaki sekmelerden karışık seçim yapabilirsiniz.</div>
+        </div>
+        <button class="btn btn-sm btn-success" id="btnCopyExplanation" type="button" disabled>📋 Açıklamayı Kopyala</button>
+      </div>
+
+      <div class="chips-wrap" id="selectedChips"></div>
+    </section>
+  </div>
+</div>
+
+<!-- Floating Mobile/Desktop Quick Summary Bar -->
+<div class="floating-bar hidden" id="floatingBar">
+  <div>
+    <div class="fb-text" id="fbMain">0 gün seçili</div>
+    <div class="fb-sub" id="fbSub">SGK: 0g • Bağ-Kur: 0g</div>
+  </div>
+  <div class="fb-actions">
+    <button class="btn btn-sm" id="btnFloatScroll" type="button" style="background:rgba(255,255,255,.16); color:#fff; border-color:rgba(255,255,255,.28);">↓ Özet</button>
+    <button class="btn btn-sm btn-amber" id="btnFloatHighlight" type="button">🎨 Boya</button>
+  </div>
+</div>
+
+<!-- Inline PDF Preview Modal -->
+<div class="pdf-modal-backdrop hidden" id="pdfModal">
+  <div class="pdf-modal">
+    <div class="pdf-modal-header">
+      <strong id="pdfModalTitle">Boyalı PDF Önizleme</strong>
+      <div class="toolbar-group">
+        <a class="btn btn-sm btn-success" id="btnModalOpenTab" href="#" target="_blank" style="text-decoration:none;">↗ Yeni Sekme</a>
+        <a class="btn btn-sm btn-primary" id="btnModalDownload" href="#" download="sgk_boyali.pdf" style="text-decoration:none;">💾 İndir</a>
+        <button class="btn btn-sm" id="btnModalClose" type="button">✕ Kapat</button>
+      </div>
+    </div>
+    <iframe id="pdfModalFrame" title="Boyalı PDF Önizleme"></iframe>
+  </div>
+</div>
+
+<script src="./vendor/pdf.min.js"></script>
+<script src="./vendor/pdf-lib.min.js"></script>
+<script src="./sgk_engine.js"></script>
+<script>
+// Configure self-hosted PDF.js worker
+if (window.pdfjsLib) {
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = "./vendor/pdf.worker.min.js";
+}
+
+const {
+  HIGHLIGHT_COLORS,
+  HIGHLIGHT_SWATCHES,
+  formatTrInt,
+  formatMonthsDays,
+  parseSgkPdfBytes,
+  computeUnifiedSelectionSummary,
+  highlightSgkPdfBytes
+} = window.SgkEngine;
+
+let state = {
+  pdfBuffer: null,
+  doc: null,
+  activeTab: "code",
+  checkedCode: new Set(),
+  checkedWpEp: new Set(),
+  checkedBkEp: new Set(),
+  checkedSgkEp: new Set(),
+  lastSummary: null,
+  lastBlobUrl: null,
+  deferredInstall: null
+};
+
+const $ = (id) => document.getElementById(id);
+const escapeHtml = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+function showToast(msg, type = "info") {
+  const el = $("statusToast");
+  el.textContent = msg;
+  el.className = "status-toast " + type;
+}
+
+async function copyText(val, label) {
+  if (!val || val === "-") return;
+  try {
+    await navigator.clipboard.writeText(String(val));
+    showToast(`${label} panoya kopyalandı: ${val}`, "info");
+  } catch (_) {
+    const ta = document.createElement("textarea");
+    ta.value = String(val);
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    showToast(`${label} panoya kopyalandı.`, "info");
+  }
+}
+
+function initColors() {
+  $("selColor").innerHTML = "";
+  $("selBkColor").innerHTML = '<option value="Aynı Renk">Aynı Renk</option>';
+  for (const name of Object.keys(HIGHLIGHT_COLORS)) {
+    $("selColor").add(new Option(name, name));
+    $("selBkColor").add(new Option(name, name));
+  }
+  $("selColor").value = "Sarı";
+  $("selBkColor").value = "Aynı Renk";
+  updateSwatches();
+}
+
+function updateSwatches() {
+  const m = $("selColor").value;
+  const b = $("selBkColor").value;
+  $("swatchMain").style.background = HIGHLIGHT_SWATCHES[m] || "#FFF176";
+  $("swatchBk").style.background = (b === "Aynı Renk" ? HIGHLIGHT_SWATCHES[m] : HIGHLIGHT_SWATCHES[b]) || "#FFF176";
+}
+
+function supportsFileShare() {
+  try {
+    return !!(navigator.share && navigator.canShare && navigator.canShare({
+      files: [new File([new Uint8Array([37, 80, 68, 70])], "test.pdf", { type: "application/pdf" })]
+    }));
+  } catch (_) { return false; }
+}
+
+async function loadPdfArrayBuffer(buf, filename) {
+  $("progressWrap").style.display = "block";
+  $("progressBar").style.width = "10%";
+  showToast(`Analiz ediliyor (cihaz içinde): ${filename} ...`, "info");
+
+  try {
+    const doc = await parseSgkPdfBytes(buf, filename, (done, total) => {
+      const pct = Math.max(10, Math.round((done / total) * 100));
+      $("progressBar").style.width = pct + "%";
+    });
+    state.pdfBuffer = buf;
+    state.doc = doc;
+    state.checkedCode.clear();
+    state.checkedWpEp.clear();
+    state.checkedBkEp.clear();
+    state.checkedSgkEp.clear();
+
+    renderAll();
+    $("workspace").classList.remove("hidden");
+    const sec = (doc.elapsed_ms / 1000).toFixed(2).replace(".", ",");
+    $("hdrStatus").textContent = `⚡ ${doc.page_count} syf • ${sec} sn • 🔒 Cihaz İçi`;
+    showToast(
+      `Hazır (${sec} sn): ${doc.summaries.length} meslek kodu, ${doc.workplace_episodes.length} işletme dönemi, ${doc.bagkur_episodes.length} Bağ-Kur dönemi.`,
+      "info"
+    );
+  } catch (err) {
+    console.error(err);
+    showToast("PDF analiz hatası: " + (err.message || err), "error");
+  } finally {
+    setTimeout(() => { $("progressWrap").style.display = "none"; }, 400);
+  }
+}
+
+async function handleFileInput(file) {
+  if (!file) return;
+  const buf = await file.arrayBuffer();
+  await loadPdfArrayBuffer(buf, file.name);
+}
+
+function collectUnifiedRowIndices() {
+  const d = state.doc;
+  const set = new Set();
+  if (!d) return [];
+  for (const s of d.summaries) if (state.checkedCode.has(s.code)) s.row_indices.forEach((i) => set.add(i));
+  for (const ep of d.workplace_episodes) if (state.checkedWpEp.has(ep.episode_id)) ep.row_indices.forEach((i) => set.add(i));
+  for (const ep of d.bagkur_episodes) if (state.checkedBkEp.has(ep.episode_id)) ep.row_indices.forEach((i) => set.add(i));
+  for (const ep of d.sgk_episodes) if (state.checkedSgkEp.has(ep.episode_id)) ep.row_indices.forEach((i) => set.add(i));
+  return Array.from(set).sort((a, b) => a - b);
+}
+
+function renderAll() {
+  const d = state.doc;
+  if (!d) return;
+
+  $("kpiPerson").textContent = d.person_name;
+  $("kpiDate").textContent = `Evrak: ${d.document_date} • ${d.page_count} syf`;
+  $("kpiTotal").textContent = formatMonthsDays(d.total_net_days);
+  $("kpiTotalSub").textContent = `4A: ${formatTrInt(d.sgk_4a_net_days)}g + 4B: ${formatTrInt(d.bagkur_net_days)}g`;
+  $("kpi4a").textContent = formatMonthsDays(d.sgk_4a_net_days);
+  $("kpi4aSub").textContent =
+    `Kodlu: ${formatTrInt(d.coded_net_days)} | Kodsuz: ${formatTrInt(d.uncoded_net_days)}` +
+    (d.sgk_4a_cap_deducted > 0 ? ` | 30g/ay: -${formatTrInt(d.sgk_4a_cap_deducted)}g` : "");
+  $("kpi4b").textContent = d.bagkur_net_duration;
+  $("kpi4bSub").textContent = `${d.bagkur_episodes.length} dönem | Brüt: ${formatTrInt(d.bagkur_raw_days)}g | 4A(-): -${formatTrInt(d.bagkur_deducted_days)}g`;
+
+  $("cntCode").textContent = d.summaries.length;
+  $("cntWp").textContent = d.workplace_episodes.length;
+  $("cntBk").textContent = d.bagkur_episodes.length;
+  $("cntSgk").textContent = d.sgk_episodes.length;
+  $("cntBkMonths").textContent = d.bagkur_month_details.length;
+
+  const canShare = supportsFileShare();
+  $("btnSharePdf").classList.toggle("hidden", !canShare);
+  $("btnShareBottom").classList.toggle("hidden", !canShare);
+
+  renderCodeTable();
+  renderWpTable();
+  renderBkTables();
+  renderSgkTable();
+  refreshUnifiedUI();
+}
+
+function renderCodeTable() {
+  const d = state.doc;
+  const q = $("searchCode").value.trim().toLowerCase();
+  const tbody = $("tbodyCode");
+  tbody.innerHTML = "";
+  for (const s of d.summaries) {
+    if (q && !s.code.toLowerCase().includes(q) && !s.name.toLowerCase().includes(q)) continue;
+    const checked = state.checkedCode.has(s.code);
+    const tr = document.createElement("tr");
+    tr.className = "clickable" + (s.is_bagkur ? " row-bk" : "") + (checked ? " row-checked" : "");
+    let nameHtml = escapeHtml(s.name);
+    if (s.is_bagkur && s.deducted_days > 0) nameHtml += ` <span class="pill pill-ded">4A: -${formatTrInt(s.deducted_days)}g</span>`;
+    tr.innerHTML = `
+      <td class="center"><input type="checkbox" ${checked ? "checked" : ""} /></td>
+      <td><span class="pill ${s.is_bagkur ? "pill-4b" : "pill-4a"}">${s.is_bagkur ? "4B" : "4A"}</span></td>
+      <td><strong>${escapeHtml(s.code)}</strong></td>
+      <td>${nameHtml}</td>
+      <td class="num"><strong>${formatTrInt(s.net_days)}</strong></td>
+      <td>${escapeHtml(s.duration)}</td>
+      <td class="center">${escapeHtml(s.period_range)}</td>
+      <td class="num">${s.total_rows}</td>
+    `;
+    tr.addEventListener("click", () => {
+      if (state.checkedCode.has(s.code)) state.checkedCode.delete(s.code);
+      else state.checkedCode.add(s.code);
+      renderCodeTable(); refreshUnifiedUI();
+    });
+    tbody.appendChild(tr);
+  }
+}
+
+function renderWpTable() {
+  const d = state.doc;
+  const q = $("searchWp").value.trim().toLowerCase();
+  const tbody = $("tbodyWp");
+  tbody.innerHTML = "";
+  if (!d.workplace_episodes.length) {
+    tbody.innerHTML = '<tr><td colspan="10" class="center" style="color:var(--muted); padding:16px;">İşyeri dönemi yok.</td></tr>';
+    return;
+  }
+  d.workplace_episodes.forEach((ep, i) => {
+    const hay = `${ep.isyeri} ${ep.isyeri_name} ${ep.start_date} ${ep.end_date} ${(ep.profession_codes || []).join(" ")}`.toLowerCase();
+    if (q && !hay.includes(q)) return;
+    const checked = state.checkedWpEp.has(ep.episode_id);
+    const tr = document.createElement("tr");
+    tr.className = "clickable" + (ep.is_bagkur ? " row-bk" : "") + (checked ? " row-checked" : "");
+    tr.innerHTML = `
+      <td class="center"><input type="checkbox" ${checked ? "checked" : ""} /></td>
+      <td class="center">${i + 1}</td>
+      <td><span class="pill ${ep.is_bagkur ? "pill-4b" : "pill-4a"}">${ep.is_bagkur ? "4B" : "4A"}</span></td>
+      <td class="center"><strong>${escapeHtml(ep.start_date)}</strong></td>
+      <td class="center"><strong>${escapeHtml(ep.end_date)}</strong></td>
+      <td><strong>${escapeHtml(ep.isyeri)}</strong></td>
+      <td>${escapeHtml(ep.isyeri_name)}</td>
+      <td>${escapeHtml((ep.profession_codes || []).join(", ") || "-")}</td>
+      <td class="num"><strong>${formatTrInt(ep.net_days)}</strong></td>
+      <td>${escapeHtml(ep.duration)}</td>
+    `;
+    tr.addEventListener("click", () => {
+      if (state.checkedWpEp.has(ep.episode_id)) state.checkedWpEp.delete(ep.episode_id);
+      else state.checkedWpEp.add(ep.episode_id);
+      renderWpTable(); refreshUnifiedUI();
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function renderBkTables() {
+  const d = state.doc;
+  const tbody = $("tbodyBkEpisodes");
+  tbody.innerHTML = "";
+  if (!d.bagkur_episodes.length) {
+    tbody.innerHTML = '<tr><td colspan="11" class="center" style="color:var(--muted); padding:16px;">4B (Bağ-Kur) dönemi bulunmadı.</td></tr>';
+  } else {
+    d.bagkur_episodes.forEach((ep, i) => {
+      const checked = state.checkedBkEp.has(ep.episode_id);
+      const tr = document.createElement("tr");
+      tr.className = "clickable row-bk" + (checked ? " row-checked" : "");
+      const isTerk = (ep.status || "").toLowerCase().includes("terk");
+      tr.innerHTML = `
+        <td class="center"><input type="checkbox" ${checked ? "checked" : ""} /></td>
+        <td class="center">${i + 1}</td>
+        <td class="center"><strong>${escapeHtml(ep.start_date)}</strong></td>
+        <td class="center"><strong>${escapeHtml(ep.end_date)}</strong></td>
+        <td><span class="pill pill-4b">${escapeHtml(ep.code)}</span></td>
+        <td>${escapeHtml(ep.code_name)}</td>
+        <td><span class="pill ${isTerk ? "pill-terk" : "pill-active"}">${escapeHtml(ep.status)}</span></td>
+        <td><strong>${escapeHtml(ep.net_duration)}</strong></td>
+        <td class="num">${ep.deducted_days > 0 ? `<span class="pill pill-ded">-${formatTrInt(ep.deducted_days)}g</span>` : "0"}</td>
+        <td class="num"><strong>${formatTrInt(ep.net_days)}</strong></td>
+        <td class="num">${ep.row_count}</td>
+      `;
+      tr.addEventListener("click", () => {
+        if (state.checkedBkEp.has(ep.episode_id)) state.checkedBkEp.delete(ep.episode_id);
+        else state.checkedBkEp.add(ep.episode_id);
+        renderBkTables(); refreshUnifiedUI();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  const tbodyM = $("tbodyBkMonths");
+  tbodyM.innerHTML = "";
+  for (const m of d.bagkur_month_details) {
+    const tr = document.createElement("tr");
+    if (m.deducted_days > 0) tr.className = "row-overlap";
+    tr.innerHTML = `
+      <td class="center"><strong>${escapeHtml(m.donem)}</strong></td>
+      <td class="center">${escapeHtml(m.start_date)}</td>
+      <td class="center">${escapeHtml(m.end_date)}</td>
+      <td class="num">${m.pdf_gun === null ? "-" : m.pdf_gun}</td>
+      <td class="num">${m.raw_days}</td>
+      <td class="num">${m.sgk_4a_days}</td>
+      <td class="num">${m.deducted_days > 0 ? `-${m.deducted_days}` : "0"}</td>
+      <td class="num"><strong>${m.net_days}</strong></td>
+      <td>${escapeHtml(m.note)}</td>
+    `;
+    tbodyM.appendChild(tr);
+  }
+}
+
+function renderSgkTable() {
+  const d = state.doc;
+  const q = $("searchSgk").value.trim().toLowerCase();
+  const tbody = $("tbodySgkEpisodes");
+  tbody.innerHTML = "";
+  if (!d.sgk_episodes.length) {
+    tbody.innerHTML = '<tr><td colspan="10" class="center" style="color:var(--muted); padding:16px;">4A (SGK) dönemi bulunmadı.</td></tr>';
+    return;
+  }
+  d.sgk_episodes.forEach((ep, i) => {
+    const hay = `${ep.code} ${ep.code_name} ${ep.isyeri} ${ep.isyeri_name} ${ep.start_date} ${ep.end_date}`.toLowerCase();
+    if (q && !hay.includes(q)) return;
+    const checked = state.checkedSgkEp.has(ep.episode_id);
+    const tr = document.createElement("tr");
+    tr.className = "clickable" + (checked ? " row-checked" : "");
+    tr.innerHTML = `
+      <td class="center"><input type="checkbox" ${checked ? "checked" : ""} /></td>
+      <td class="center">${i + 1}</td>
+      <td class="center"><strong>${escapeHtml(ep.start_date)}</strong></td>
+      <td class="center"><strong>${escapeHtml(ep.end_date)}</strong></td>
+      <td><span class="pill pill-4a">${escapeHtml(ep.code)}</span></td>
+      <td>${escapeHtml(ep.code_name)}</td>
+      <td><strong>${escapeHtml(ep.isyeri)}</strong></td>
+      <td>${escapeHtml(ep.isyeri_name)}</td>
+      <td class="num"><strong>${formatTrInt(ep.net_days)}</strong></td>
+      <td>${escapeHtml(ep.net_duration)}</td>
+    `;
+    tr.addEventListener("click", () => {
+      if (state.checkedSgkEp.has(ep.episode_id)) state.checkedSgkEp.delete(ep.episode_id);
+      else state.checkedSgkEp.add(ep.episode_id);
+      renderSgkTable(); refreshUnifiedUI();
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function updateSelBadge(id, count) {
+  const el = $(id);
+  el.textContent = `✓${count}`;
+  el.classList.toggle("hidden", count === 0);
+}
+
+function renderChips() {
+  const d = state.doc;
+  const wrap = $("selectedChips");
+  wrap.innerHTML = "";
+  const chips = [];
+  for (const s of d.summaries) if (state.checkedCode.has(s.code)) {
+    chips.push({ cls: s.is_bagkur ? "bk" : "", label: `Kod: ${s.code} (${formatTrInt(s.net_days)}g)`, rm: () => { state.checkedCode.delete(s.code); renderCodeTable(); refreshUnifiedUI(); } });
+  }
+  for (const ep of d.workplace_episodes) if (state.checkedWpEp.has(ep.episode_id)) {
+    chips.push({ cls: "wp", label: `İşyeri: ${ep.start_date} [${ep.isyeri}] (${formatTrInt(ep.net_days)}g)`, rm: () => { state.checkedWpEp.delete(ep.episode_id); renderWpTable(); refreshUnifiedUI(); } });
+  }
+  for (const ep of d.bagkur_episodes) if (state.checkedBkEp.has(ep.episode_id)) {
+    chips.push({ cls: "bk", label: `4B: ${ep.start_date}–${ep.end_date.split(" ")[0]} (${formatTrInt(ep.net_days)}g)`, rm: () => { state.checkedBkEp.delete(ep.episode_id); renderBkTables(); refreshUnifiedUI(); } });
+  }
+  for (const ep of d.sgk_episodes) if (state.checkedSgkEp.has(ep.episode_id)) {
+    chips.push({ cls: "sgk", label: `4A: ${ep.start_date} [${ep.code}] (${formatTrInt(ep.net_days)}g)`, rm: () => { state.checkedSgkEp.delete(ep.episode_id); renderSgkTable(); refreshUnifiedUI(); } });
+  }
+  if (chips.length) {
+    const lbl = document.createElement("span");
+    lbl.style.cssText = "font-size:11.5px; font-weight:700; color:#475569;";
+    lbl.textContent = "Seçilenler:";
+    wrap.appendChild(lbl);
+    for (const ch of chips) {
+      const sp = document.createElement("span");
+      sp.className = "chip " + ch.cls;
+      sp.innerHTML = `${escapeHtml(ch.label)} <button type="button">×</button>`;
+      sp.querySelector("button").addEventListener("click", ch.rm);
+      wrap.appendChild(sp);
+    }
+  }
+}
+
+function refreshUnifiedUI() {
+  const d = state.doc;
+  if (!d) return;
+
+  updateSelBadge("selCntCode", state.checkedCode.size);
+  updateSelBadge("selCntWp", state.checkedWpEp.size);
+  updateSelBadge("selCntBk", state.checkedBkEp.size);
+  updateSelBadge("selCntSgk", state.checkedSgkEp.size);
+
+  const cDays = d.summaries.filter((s) => state.checkedCode.has(s.code)).reduce((a, b) => a + b.net_days, 0);
+  $("codeStatsText").textContent = `Seçili: ${state.checkedCode.size} (${formatMonthsDays(cDays)})`;
+
+  const wDays = d.workplace_episodes.filter((e) => state.checkedWpEp.has(e.episode_id)).reduce((a, b) => a + b.net_days, 0);
+  $("wpStatsText").textContent = `Seçili: ${state.checkedWpEp.size} (${formatMonthsDays(wDays)})`;
+
+  const bkNet = d.bagkur_episodes.filter((e) => state.checkedBkEp.has(e.episode_id)).reduce((a, b) => a + b.net_days, 0);
+  $("bkStatsText").textContent = `Seçili: ${state.checkedBkEp.size} dönem (${formatMonthsDays(bkNet)})`;
+
+  const sgkNet = d.sgk_episodes.filter((e) => state.checkedSgkEp.has(e.episode_id)).reduce((a, b) => a + b.net_days, 0);
+  $("sgkStatsText").textContent = `Seçili: ${state.checkedSgkEp.size} dönem (${formatMonthsDays(sgkNet)})`;
+
+  renderChips();
+
+  const rowIndices = collectUnifiedRowIndices();
+  const sum = computeUnifiedSelectionSummary(d, rowIndices);
+  state.lastSummary = sum;
+
+  const hasSel = sum.has_selection;
+  ["btnDownloadPdf", "btnPreviewPdf", "btnSharePdf", "btnDownloadBottom", "btnShareBottom",
+   "btnClearAllTop", "btnClearAllBottom", "btnCopySummaryCard", "btnCopyExplanation"]
+    .forEach((id) => { $(id).disabled = !hasSel; });
+  $("btnBkCsv").disabled = !d.bagkur_episodes.length;
+
+  $("sumDocDate").textContent = sum.document_date || "-";
+  $("sumStartDate").textContent = sum.start_date || "-";
+  $("sumEndDate").textContent = sum.end_date || "-";
+  $("sumEndSub").textContent = hasSel
+    ? (sum.end_is_document_date ? "Çıkış yok — Evrak tarihi alındı" : "Seçilen son çıkış tarihi")
+    : "Çıkış yoksa evrak tarihi";
+  $("sumTotalDays").textContent = `${formatTrInt(sum.total_days)} gün`;
+  const capNote = sum.sgk_cap_deducted > 0 ? ` | 30g/ay tavan: -${formatTrInt(sum.sgk_cap_deducted)}g` : "";
+  $("sumDaysBreakdown").textContent = `SGK: ${formatTrInt(sum.sgk_days)}g | Bağ-Kur: ${formatTrInt(sum.bagkur_days)}g${capNote}`;
+  $("sumExplanation").textContent = sum.explanation;
+  $("reportText").textContent = sum.report_text;
+  $("selStatsBadge").textContent = hasSel
+    ? `Seçili: ${sum.selected_row_count} satır • ${formatTrInt(sum.total_days)}g (4A:${formatTrInt(sum.sgk_days)}, 4B:${formatTrInt(sum.bagkur_days)})`
+    : "Seçili: 0 satır (0 gün)";
+
+  $("floatingBar").classList.toggle("hidden", !hasSel);
+  if (hasSel) {
+    $("fbMain").textContent = `${formatTrInt(sum.total_days)} gün (${sum.total_duration})`;
+    $("fbSub").textContent = `${sum.start_date} – ${sum.end_date} • 4A: ${formatTrInt(sum.sgk_days)}g | 4B: ${formatTrInt(sum.bagkur_days)}g`;
+  }
+}
+
+async function runHighlight(action = "download") {
+  const d = state.doc;
+  const rowIndices = collectUnifiedRowIndices();
+  if (!d || !state.pdfBuffer || !rowIndices.length) return;
+
+  showToast("Boyalı PDF cihaz içinde hazırlanıyor...", "info");
+  try {
+    const t0 = performance.now();
+    const { bytes, highlightedCount } = await highlightSgkPdfBytes(state.pdfBuffer, d, rowIndices, {
+      colorName: $("selColor").value,
+      bagkurColorName: $("selBkColor").value,
+      includeCancelled: $("chkCancelled").checked
+    });
+    const sec = ((performance.now() - t0) / 1000).toFixed(2).replace(".", ",");
+    const downloadName = (d.filename.replace(/\.pdf$/i, "") || "sgk") + "_boyali.pdf";
+    const blob = new Blob([bytes], { type: "application/pdf" });
+
+    if (action === "share" && supportsFileShare()) {
+      const file = new File([blob], downloadName, { type: "application/pdf" });
+      await navigator.share({ title: downloadName, text: state.lastSummary?.explanation || "", files: [file] });
+      showToast(`Boyalı PDF paylaşıldı (${highlightedCount} satır, ${sec} sn).`, "info");
+      return;
+    }
+
+    if (state.lastBlobUrl) URL.revokeObjectURL(state.lastBlobUrl);
+    const url = URL.createObjectURL(blob);
+    state.lastBlobUrl = url;
+
+    if (action === "preview") {
+      $("pdfModalTitle").textContent = `${downloadName} (${highlightedCount} satır • ${sec} sn)`;
+      $("pdfModalFrame").src = url;
+      $("btnModalOpenTab").href = url;
+      $("btnModalDownload").href = url;
+      $("btnModalDownload").download = downloadName;
+      $("pdfModal").classList.remove("hidden");
+      showToast(`Önizleme hazır (${highlightedCount} satır, ${sec} sn).`, "info");
+    } else {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = downloadName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast(`Boyalı PDF indirildi (${highlightedCount} satır, ${sec} sn): ${downloadName}`, "info");
+    }
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    showToast("PDF boyama hatası: " + (err.message || err), "error");
+  }
+}
+
+function clearAllSelections() {
+  state.checkedCode.clear();
+  state.checkedWpEp.clear();
+  state.checkedBkEp.clear();
+  state.checkedSgkEp.clear();
+  renderCodeTable(); renderWpTable(); renderBkTables(); renderSgkTable();
+  refreshUnifiedUI();
+}
+
+// Event Listeners
+initColors();
+$("btnPickFile").addEventListener("click", (e) => { e.stopPropagation(); $("fileInput").click(); });
+$("dropZone").addEventListener("click", () => $("fileInput").click());
+$("fileInput").addEventListener("change", (e) => handleFileInput(e.target.files[0]));
+$("dropZone").addEventListener("dragover", (e) => { e.preventDefault(); $("dropZone").classList.add("dragover"); });
+$("dropZone").addEventListener("dragleave", () => $("dropZone").classList.remove("dragover"));
+$("dropZone").addEventListener("drop", (e) => {
+  e.preventDefault(); $("dropZone").classList.remove("dragover");
+  if (e.dataTransfer.files[0]) handleFileInput(e.dataTransfer.files[0]);
+});
+
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    state.activeTab = btn.dataset.tab;
+    $("panel-" + state.activeTab).classList.add("active");
+  });
+});
+
+$("selColor").addEventListener("change", updateSwatches);
+$("selBkColor").addEventListener("change", updateSwatches);
+$("searchCode").addEventListener("input", renderCodeTable);
+$("searchWp").addEventListener("input", renderWpTable);
+$("searchSgk").addEventListener("input", renderSgkTable);
+
+$("btnCodeAll").addEventListener("click", () => { state.doc.summaries.forEach((s) => state.checkedCode.add(s.code)); renderCodeTable(); refreshUnifiedUI(); });
+$("btnCodeNone").addEventListener("click", () => { state.checkedCode.clear(); renderCodeTable(); refreshUnifiedUI(); });
+$("btnWpAll").addEventListener("click", () => { state.doc.workplace_episodes.forEach((e) => state.checkedWpEp.add(e.episode_id)); renderWpTable(); refreshUnifiedUI(); });
+$("btnWpNone").addEventListener("click", () => { state.checkedWpEp.clear(); renderWpTable(); refreshUnifiedUI(); });
+$("btnBkAll").addEventListener("click", () => { state.doc.bagkur_episodes.forEach((e) => state.checkedBkEp.add(e.episode_id)); renderBkTables(); refreshUnifiedUI(); });
+$("btnBkNone").addEventListener("click", () => { state.checkedBkEp.clear(); renderBkTables(); refreshUnifiedUI(); });
+$("btnSgkAll").addEventListener("click", () => { state.doc.sgk_episodes.forEach((e) => state.checkedSgkEp.add(e.episode_id)); renderSgkTable(); refreshUnifiedUI(); });
+$("btnSgkNone").addEventListener("click", () => { state.checkedSgkEp.clear(); renderSgkTable(); refreshUnifiedUI(); });
+
+$("btnClearAllTop").addEventListener("click", clearAllSelections);
+$("btnClearAllBottom").addEventListener("click", clearAllSelections);
+
+$("btnPreviewPdf").addEventListener("click", () => runHighlight("preview"));
+$("btnDownloadPdf").addEventListener("click", () => runHighlight("download"));
+$("btnSharePdf").addEventListener("click", () => runHighlight("share"));
+$("btnDownloadBottom").addEventListener("click", () => runHighlight("download"));
+$("btnShareBottom").addEventListener("click", () => runHighlight("share"));
+$("btnFloatScroll").addEventListener("click", () => $("liveSummarySection").scrollIntoView({ behavior: "smooth", block: "start" }));
+$("btnFloatHighlight").addEventListener("click", () => runHighlight(supportsFileShare() ? "share" : "download"));
+
+$("btnCopyStart").addEventListener("click", () => copyText(state.lastSummary?.start_date, "Başlangıç tarihi"));
+$("btnCopyEnd").addEventListener("click", () => copyText(state.lastSummary?.end_date, "Bitiş tarihi"));
+$("btnCopyDocDate").addEventListener("click", () => copyText(state.lastSummary?.document_date, "Evrak tarihi"));
+$("btnCopyDays").addEventListener("click", () => copyText(state.lastSummary?.total_days, "Toplam prim günü"));
+$("btnCopyExplanation").addEventListener("click", () => copyText(state.lastSummary?.explanation, "Açıklama"));
+$("btnCopySummaryCard").addEventListener("click", () => copyText(state.lastSummary?.report_text, "Özet rapor"));
+$("btnCopyReport").addEventListener("click", () => copyText(state.lastSummary?.report_text, "Tam rapor"));
+
+$("btnDownloadTxt").addEventListener("click", () => {
+  const blob = new Blob([state.lastSummary?.report_text || ""], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "sgk_ozet_rapor.txt";
+  a.click();
+});
+
+$("btnBkCsv").addEventListener("click", () => {
+  if (!state.doc || !state.doc.bagkur_episodes.length) return;
+  const rows = [
+    ["Giriş", "Çıkış", "Kod", "Meslek/Faaliyet", "Sicil No", "Statü", "Brüt", "4A Çakışma", "Net Gün", "Süre", "Satır"]
+  ];
+  for (const ep of state.doc.bagkur_episodes) {
+    rows.push([ep.start_date, ep.end_date, ep.code, ep.code_name, ep.bagkur_no, ep.status, ep.raw_days, ep.deducted_days, ep.net_days, ep.net_duration, ep.row_count]);
+  }
+  const csv = "\ufeff" + rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(";")).join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+  a.download = "bagkur_donem_detay.csv";
+  a.click();
+});
+
+$("btnModalClose").addEventListener("click", () => { $("pdfModal").classList.add("hidden"); $("pdfModalFrame").src = "about:blank"; });
+$("pdfModal").addEventListener("click", (e) => { if (e.target === $("pdfModal")) { $("pdfModal").classList.add("hidden"); $("pdfModalFrame").src = "about:blank"; } });
+
+// PWA Service Worker + Install Prompt + Android Shared PDF Auto-Load
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  state.deferredInstall = e;
+  $("btnInstallPwa").classList.remove("hidden");
+});
+$("btnInstallPwa").addEventListener("click", async () => {
+  if (!state.deferredInstall) return;
+  state.deferredInstall.prompt();
+  await state.deferredInstall.userChoice;
+  state.deferredInstall = null;
+  $("btnInstallPwa").classList.add("hidden");
+});
+
+// Check if launched via Android "Share -> SGK Kontrol"
+async function checkSharedPdf() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("shared") !== "1") return;
+  try {
+    const resp = await fetch("./__shared_pdf__");
+    if (resp.ok) {
+      const rawName = resp.headers.get("X-Shared-Filename") || "edevlet_sgk.pdf";
+      const fname = decodeURIComponent(rawName);
+      const buf = await resp.arrayBuffer();
+      await loadPdfArrayBuffer(buf, fname);
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, "", "./index.html");
+      }
+    }
+  } catch (_) {}
+}
+window.addEventListener("load", checkSharedPdf);
+</script>
+</body>
+</html>
